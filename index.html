@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JFK Woodfire - Loyalty Scanner</title>
+    <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d1810 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            border: 2px solid #d4461e;
+        }
+
+        .logo {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .logo-jfk {
+            background: linear-gradient(135deg, #d4461e 0%, #ff6b35 50%, #f7931e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-sub {
+            font-size: 0.4em;
+            color: #f7931e;
+            letter-spacing: 3px;
+            display: block;
+            margin-top: 5px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid #444;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+            color: #fff;
+        }
+
+        .tab:hover {
+            background: rgba(212, 70, 30, 0.2);
+            border-color: #d4461e;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #d4461e 0%, #ff6b35 100%);
+            border-color: #f7931e;
+            font-weight: bold;
+        }
+
+        .content {
+            display: none;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 15px;
+            padding: 30px;
+            border: 2px solid #d4461e;
+        }
+
+        .content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #scanner-container {
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            border: 3px solid #f7931e;
+        }
+
+        #reader {
+            width: 100%;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #d4461e 0%, #ff6b35 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(212, 70, 30, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 2px solid #f7931e;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(247, 147, 30, 0.2);
+        }
+
+        .customer-card {
+            background: linear-gradient(135deg, rgba(45, 24, 16, 0.8) 0%, rgba(26, 26, 26, 0.8) 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 2px solid #f7931e;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .customer-name {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            color: #f7931e;
+        }
+
+        .pizza-tracker {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .pizza-slice {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid #444;
+            transition: all 0.3s ease;
+        }
+
+        .pizza-slice.filled {
+            background: linear-gradient(135deg, #d4461e 0%, #ff6b35 100%);
+            border-color: #f7931e;
+            animation: popIn 0.5s ease;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .progress-text {
+            text-align: center;
+            font-size: 1.2em;
+            margin: 15px 0;
+            color: #f7931e;
+        }
+
+        .celebration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.95);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .celebration.show {
+            display: flex;
+        }
+
+        .celebration-content {
+            text-align: center;
+            padding: 40px;
+            background: linear-gradient(135deg, #d4461e 0%, #ff6b35 100%);
+            border-radius: 20px;
+            border: 4px solid #f7931e;
+            animation: bounceIn 0.6s ease;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .celebration-emoji {
+            font-size: 5em;
+            margin-bottom: 20px;
+            animation: spin 1s ease;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .celebration-text {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #f7931e;
+            font-weight: bold;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 2px solid #444;
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            font-size: 1em;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #f7931e;
+        }
+
+        .customer-list {
+            display: grid;
+            gap: 15px;
+        }
+
+        .customer-item {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #444;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .customer-item:hover {
+            border-color: #f7931e;
+            transform: translateX(5px);
+        }
+
+        .customer-info h3 {
+            color: #f7931e;
+            margin-bottom: 5px;
+        }
+
+        .customer-info p {
+            color: #aaa;
+            font-size: 0.9em;
+        }
+
+        .customer-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-small {
+            padding: 8px 15px;
+            font-size: 0.9em;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-view {
+            background: linear-gradient(135deg, #d4461e 0%, #ff6b35 100%);
+            color: white;
+        }
+
+        .btn-reset {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid #f7931e;
+        }
+
+        .btn-small:hover {
+            transform: scale(1.05);
+        }
+
+        .qr-display {
+            text-align: center;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        #qrcode {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .scanner-status {
+            text-align: center;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            background: rgba(247, 147, 30, 0.2);
+            border: 2px solid #f7931e;
+            font-weight: bold;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #aaa;
+        }
+
+        .empty-state-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <span class="logo-jfk">JFK</span>
+                <span class="logo-sub">WOODFIRE</span>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('scanner')">🔥 Scanner</div>
+            <div class="tab" onclick="switchTab('admin')">⚙️ Admin</div>
+        </div>
+
+        <!-- Scanner Tab -->
+        <div class="content active" id="scanner-content">
+            <div class="scanner-status">
+                📱 Ready to scan customer QR codes
+            </div>
+            
+            <div id="scanner-container">
+                <div id="reader"></div>
+            </div>
+
+            <button class="btn btn-secondary" onclick="toggleScanner()">
+                <span id="scanner-btn-text">Stop Scanner</span>
+            </button>
+
+            <div id="current-customer" style="display: none;">
+                <!-- Customer card will be inserted here -->
+            </div>
+        </div>
+
+        <!-- Admin Tab -->
+        <div class="content" id="admin-content">
+            <h2 style="color: #f7931e; margin-bottom: 20px;">Customer Management</h2>
+            
+            <div class="input-group">
+                <label>Add New Customer</label>
+                <input type="text" id="new-customer-name" placeholder="Enter customer name">
+            </div>
+            <button class="btn btn-primary" onclick="addCustomer()">
+                ➕ Create Customer & Generate QR Code
+            </button>
+
+            <div id="qr-display" style="display: none;">
+                <div class="qr-display">
+                    <h3 style="color: #d4461e; margin-bottom: 10px;" id="qr-customer-name"></h3>
+                    <div id="qrcode"></div>
+                    <p style="color: #666; font-size: 0.9em;">Customer can screenshot this QR code</p>
+                    <button class="btn btn-secondary" onclick="closeQRDisplay()">Close</button>
+                </div>
+            </div>
+
+            <hr style="margin: 30px 0; border: 1px solid #444;">
+
+            <h3 style="color: #f7931e; margin-bottom: 15px;">All Customers</h3>
+            <div class="customer-list" id="customer-list">
+                <!-- Customer list will be inserted here -->
+            </div>
+        </div>
+
+        <!-- Celebration Modal -->
+        <div class="celebration" id="celebration">
+            <div class="celebration-content">
+                <div class="celebration-emoji">🍕</div>
+                <div class="celebration-text">FREE PIZZA EARNED!</div>
+                <p style="font-size: 1.2em; margin-bottom: 20px;">Congratulations on your loyalty!</p>
+                <button class="btn btn-secondary" onclick="closeCelebration()">Awesome! 🎉</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data storage
+        let customers = JSON.parse(localStorage.getItem('jfk-customers')) || [];
+        let html5QrCode;
+        let scannerRunning = false;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            startScanner();
+            refreshCustomerList();
+        });
+
+        // Tab switching
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tab + '-content').classList.add('active');
+
+            if (tab === 'scanner' && !scannerRunning) {
+                setTimeout(startScanner, 300);
+            }
+        }
+
+        // QR Scanner
+        function startScanner() {
+            if (scannerRunning) return;
+            
+            html5QrCode = new Html5Qrcode("reader");
+            
+            html5QrCode.start(
+                { facingMode: "environment" },
+                {
+                    fps: 10,
+                    qrbox: { width: 250, height: 250 }
+                },
+                onScanSuccess,
+                onScanError
+            ).then(() => {
+                scannerRunning = true;
+                document.getElementById('scanner-btn-text').textContent = 'Stop Scanner';
+            }).catch(err => {
+                console.error("Scanner error:", err);
+            });
+        }
+
+        function stopScanner() {
+            if (!scannerRunning) return;
+            
+            html5QrCode.stop().then(() => {
+                scannerRunning = false;
+                document.getElementById('scanner-btn-text').textContent = 'Start Scanner';
+            });
+        }
+
+        function toggleScanner() {
+            if (scannerRunning) {
+                stopScanner();
+            } else {
+                startScanner();
+            }
+        }
+
+        function onScanSuccess(decodedText) {
+            // Check if it's a JFK customer code
+            if (decodedText.startsWith('JFK-')) {
+                const customerId = decodedText;
+                const customer = customers.find(c => c.id === customerId);
+                
+                if (customer) {
+                    addPizzaToCustomer(customer);
+                } else {
+                    alert('Customer not found! Please register them first.');
+                }
+            }
+        }
+
+        function onScanError(error) {
+            // Ignore continuous scanning errors
+        }
+
+        // Customer Management
+        function addCustomer() {
+            const nameInput = document.getElementById('new-customer-name');
+            const name = nameInput.value.trim();
+            
+            if (!name) {
+                alert('Please enter a customer name');
+                return;
+            }
+
+            const customerId = 'JFK-' + Date.now();
+            const customer = {
+                id: customerId,
+                name: name,
+                pizzas: 0,
+                totalPizzas: 0,
+                createdAt: new Date().toISOString()
+            };
+
+            customers.push(customer);
+            saveCustomers();
+            refreshCustomerList();
+            
+            nameInput.value = '';
+            showQRCode(customer);
+        }
+
+        function showQRCode(customer) {
+            document.getElementById('qr-display').style.display = 'block';
+            document.getElementById('qr-customer-name').textContent = customer.name;
+            
+            // Clear previous QR code
+            document.getElementById('qrcode').innerHTML = '';
+            
+            // Generate new QR code
+            QRCode.toCanvas(customer.id, {
+                width: 256,
+                margin: 2,
+                color: {
+                    dark: '#d4461e',
+                    light: '#ffffff'
+                }
+            }, function(error, canvas) {
+                if (error) {
+                    console.error(error);
+                    return;
+                }
+                document.getElementById('qrcode').appendChild(canvas);
+            });
+        }
+
+        function closeQRDisplay() {
+            document.getElementById('qr-display').style.display = 'none';
+        }
+
+        function addPizzaToCustomer(customer) {
+            customer.pizzas++;
+            customer.totalPizzas++;
+
+            if (customer.pizzas >= 10) {
+                // Free pizza earned!
+                showCelebration();
+                customer.pizzas = 0; // Reset counter
+            }
+
+            saveCustomers();
+            displayCustomerCard(customer);
+            refreshCustomerList();
+        }
+
+        function displayCustomerCard(customer) {
+            const container = document.getElementById('current-customer');
+            container.style.display = 'block';
+            
+            const slices = [];
+            for (let i = 0; i < 10; i++) {
+                const filled = i < customer.pizzas ? 'filled' : '';
+                slices.push(`<div class="pizza-slice ${filled}">🍕</div>`);
+            }
+
+            container.innerHTML = `
+                <div class="customer-card">
+                    <div class="customer-name">${customer.name}</div>
+                    <div class="progress-text">${customer.pizzas} / 10 Pizzas</div>
+                    <div class="pizza-tracker">
+                        ${slices.join('')}
+                    </div>
+                    <div class="progress-text">
+                        ${customer.pizzas === 10 ? '🎉 FREE PIZZA READY! 🎉' : 
+                          customer.pizzas === 9 ? '🔥 One more for a FREE pizza!' : 
+                          `${10 - customer.pizzas} more to go!`}
+                    </div>
+                    <button class="btn btn-primary" onclick="manualAddPizza('${customer.id}')">
+                        ➕ Add Pizza Manually
+                    </button>
+                </div>
+            `;
+        }
+
+        function manualAddPizza(customerId) {
+            const customer = customers.find(c => c.id === customerId);
+            if (customer) {
+                addPizzaToCustomer(customer);
+            }
+        }
+
+        function viewCustomer(customerId) {
+            const customer = customers.find(c => c.id === customerId);
+            if (customer) {
+                switchTab('scanner');
+                document.querySelector('.tab').classList.remove('active');
+                document.querySelectorAll('.tab')[0].classList.add('active');
+                displayCustomerCard(customer);
+            }
+        }
+
+        function resetCustomer(customerId) {
+            if (confirm('Reset this customer\'s pizza count to 0?')) {
+                const customer = customers.find(c => c.id === customerId);
+                if (customer) {
+                    customer.pizzas = 0;
+                    saveCustomers();
+                    refreshCustomerList();
+                }
+            }
+        }
+
+        function deleteCustomer(customerId) {
+            if (confirm('Delete this customer permanently?')) {
+                customers = customers.filter(c => c.id !== customerId);
+                saveCustomers();
+                refreshCustomerList();
+            }
+        }
+
+        function refreshCustomerList() {
+            const container = document.getElementById('customer-list');
+            
+            if (customers.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🍕</div>
+                        <p>No customers yet. Add your first customer above!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const html = customers.map(customer => `
+                <div class="customer-item">
+                    <div class="customer-info">
+                        <h3>${customer.name}</h3>
+                        <p>Progress: ${customer.pizzas}/10 pizzas | Total: ${customer.totalPizzas} pizzas</p>
+                    </div>
+                    <div class="customer-actions">
+                        <button class="btn-small btn-view" onclick="viewCustomer('${customer.id}')">View</button>
+                        <button class="btn-small btn-view" onclick="showQRCode(${JSON.stringify(customer).replace(/"/g, '&quot;')})">QR</button>
+                        <button class="btn-small btn-reset" onclick="resetCustomer('${customer.id}')">Reset</button>
+                        <button class="btn-small btn-reset" onclick="deleteCustomer('${customer.id}')">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+
+            container.innerHTML = html;
+        }
+
+        function showCelebration() {
+            document.getElementById('celebration').classList.add('show');
+        }
+
+        function closeCelebration() {
+            document.getElementById('celebration').classList.remove('show');
+        }
+
+        function saveCustomers() {
+            localStorage.setItem('jfk-customers', JSON.stringify(customers));
+        }
+    </script>
+</body>
+</html>
